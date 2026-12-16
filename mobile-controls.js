@@ -169,7 +169,8 @@
 
                         var isPlaying = (typeof Play !== 'undefined') &&
                             (this instanceof Play) &&
-                            !this.gameOver;
+                            !this.gameOver &&
+                            !this._paused;
 
                         setControlsVisible(isPlaying);
 

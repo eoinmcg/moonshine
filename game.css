@@ -97,6 +97,7 @@ canvas {
 }
 
 .mobile-btn {
+    position: relative;
     pointer-events: auto;
     width: clamp(68px, 19vw, 92px);
     height: clamp(68px, 19vw, 92px);
@@ -114,6 +115,14 @@ canvas {
     touch-action: none;
     cursor: pointer;
     transition: background-color 0.08s ease, border-color 0.08s ease, transform 0.08s ease;
+}
+
+/* Generous invisible touch hit-zone around each circular button */
+.mobile-btn::before {
+    content: '';
+    position: absolute;
+    inset: -20px -20px -24px -20px;
+    border-radius: 50%;
 }
 
 .mobile-btn svg {
@@ -134,12 +143,18 @@ canvas {
     fill: rgba(255, 255, 255, 0.85);
 }
 
-/* Sound mute toggle */
-#btn-mute {
+/* Top-right HUD control cluster (pause, haptics, mute) */
+#top-controls {
     position: fixed;
     top: max(12px, env(safe-area-inset-top));
     right: max(12px, env(safe-area-inset-right));
     z-index: 5;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.hud-btn {
     width: 40px;
     height: 40px;
     border-radius: 50%;
@@ -158,29 +173,188 @@ canvas {
     transition: background-color 0.1s ease, border-color 0.1s ease, transform 0.08s ease;
 }
 
-#btn-mute:active {
+.hud-btn[hidden] {
+    display: none;
+}
+
+.hud-btn:active {
     background: rgba(255, 255, 255, 0.35);
     transform: scale(0.94);
 }
 
-#btn-mute svg {
+.hud-btn svg {
     width: 20px;
     height: 20px;
-    fill: rgba(255, 255, 255, 0.65);
+    fill: rgba(255, 255, 255, 0.7);
     pointer-events: none;
 }
 
-#btn-mute .icon-sound-off {
+#btn-mute .icon-sound-off,
+#btn-pause .icon-play,
+#btn-haptics .icon-vibe-off {
     display: none;
 }
 
-#btn-mute.muted .icon-sound-on {
+#btn-mute.muted .icon-sound-on,
+#btn-pause.paused .icon-pause,
+#btn-haptics.disabled .icon-vibe-on {
     display: none;
 }
 
-#btn-mute.muted .icon-sound-off {
+#btn-mute.muted .icon-sound-off,
+#btn-pause.paused .icon-play,
+#btn-haptics.disabled .icon-vibe-off {
     display: block;
     fill: rgba(255, 255, 255, 0.45);
+}
+
+/* Pause overlay */
+#pause-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 4;
+    background: rgba(0, 0, 0, 0.65);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transition: opacity 0.15s ease, visibility 0.15s ease;
+}
+
+#pause-overlay.visible {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+}
+
+.pause-card {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 14px;
+    padding: 24px 32px;
+    border-radius: 14px;
+    background: rgba(26, 79, 79, 0.88);
+    border: 2px solid rgba(255, 255, 255, 0.35);
+    font-family: ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
+}
+
+.pause-title {
+    color: #fff;
+    font-size: 24px;
+    font-weight: 700;
+    letter-spacing: 4px;
+    text-shadow: 0 2px 0 rgba(0, 0, 0, 0.6);
+    margin-bottom: 4px;
+}
+
+.pill-btn {
+    min-width: 132px;
+    padding: 10px 20px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.18);
+    border: 1.5px solid rgba(255, 255, 255, 0.35);
+    color: #fff;
+    font-family: ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    cursor: pointer;
+    touch-action: manipulation;
+    transition: background-color 0.1s ease, transform 0.08s ease;
+}
+
+.pill-btn.pill-primary {
+    background: rgba(200, 0, 0, 0.55);
+    border-color: rgba(255, 255, 255, 0.65);
+}
+
+.pill-btn:active {
+    background: rgba(255, 255, 255, 0.35);
+    transform: scale(0.96);
+}
+
+/* Secondary Title button on Game Over */
+#gameover-actions {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: max(28px, env(safe-area-inset-bottom));
+    z-index: 4;
+    display: flex;
+    justify-content: center;
+    pointer-events: none;
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.18s ease, visibility 0.18s ease;
+}
+
+#gameover-actions.visible {
+    opacity: 1;
+    visibility: visible;
+}
+
+#gameover-actions .pill-btn {
+    pointer-events: auto;
+    min-width: 112px;
+    padding: 8px 18px;
+    font-size: 12px;
+}
+
+/* Desktop keyboard hint on Splash */
+#desktop-hint {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 14px;
+    z-index: 3;
+    text-align: center;
+    font-family: ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
+    font-size: 12px;
+    letter-spacing: 0.5px;
+    color: rgba(255, 255, 255, 0.55);
+    pointer-events: none;
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.2s ease, visibility 0.2s ease;
+}
+
+#desktop-hint.visible {
+    opacity: 1;
+    visibility: visible;
+}
+
+@media (hover: none) and (pointer: coarse) {
+    #desktop-hint {
+        display: none;
+    }
+}
+
+/* PWA update available banner */
+#pwa-update {
+    position: fixed;
+    left: 50%;
+    top: max(12px, env(safe-area-inset-top));
+    transform: translateX(-50%);
+    z-index: 7;
+    padding: 8px 16px;
+    border-radius: 999px;
+    background: rgba(26, 79, 79, 0.95);
+    border: 1.5px solid rgba(255, 255, 255, 0.45);
+    color: #fff;
+    font-family: ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.3px;
+    white-space: nowrap;
+    cursor: pointer;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.45);
+}
+
+#pwa-update[hidden] {
+    display: none;
 }
 
 
