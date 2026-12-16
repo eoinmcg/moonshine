@@ -50,14 +50,21 @@
                     } else if (Array.isArray(clip)) {
                         for (var i = 0; i < clip.length; i++) {
                             clip[i].volume = vol;
+                            clip[i].muted = isMuted;
                         }
                     }
                 }
             }
             if (ig.music) {
                 ig.music.volume = vol;
+                var tracks = ig.music.tracks || [];
+                for (var t = 0; t < tracks.length; t++) {
+                    tracks[t].volume = vol;
+                    tracks[t].muted = isMuted;
+                }
                 if (ig.music.currentTrack) {
                     ig.music.currentTrack.volume = vol;
+                    ig.music.currentTrack.muted = isMuted;
                 }
             }
         }
@@ -167,6 +174,7 @@
                             prevTrack = this.namedTracks[name];
                         }
                         if (prevTrack && typeof prevTrack.play === 'function') {
+                            prevTrack.muted = isMuted;
                             var origPlay = prevTrack.play;
                             prevTrack.play = function () {
                                 try {
